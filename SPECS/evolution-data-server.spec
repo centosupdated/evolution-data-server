@@ -28,7 +28,7 @@
 
 Name: evolution-data-server
 Version: 3.8.5
-Release: 8%{?dist}
+Release: 23%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -53,10 +53,6 @@ Patch03: evolution-data-server-3.8.5-maildir-tmp-autocreate.patch
 # RH bug #997407
 Patch04: evolution-data-server-3.8.5-google-caldav-v2.patch
 
-# Remove CamelIMAPXConnManager.  See commit message for justification.
-# https://git.gnome.org/browse/evolution-data-server/commit/?id=5484498
-Patch05: evolution-data-server-3.8.5-kill-imapx-conn-manager.patch
-
 # RH bug #1014683
 Patch06: evolution-data-server-3.8.5-vcard-param-parsing-too-strict.patch
 
@@ -65,6 +61,45 @@ Patch08: evolution-data-server-3.8.5-imapx-connect-store.patch
 
 # RH bug #1027219
 Patch09: evolution-data-server-3.8.5-imapx-server-dispose-block.patch
+
+# RH bug #1017164
+Patch10: evolution-data-server-3.8.5-detect-list-errors.patch
+
+# RH bug #1033005
+Patch11: evolution-data-server-3.8.5-ldap-not-writeable.patch
+
+# RH bug #1030327
+Patch12: evolution-data-server-3.8.5-translations.patch
+
+# RH bug #1049960
+Patch13: evolution-data-server-3.8.5-caldav-initialize-backend-crash.patch
+
+# RH bug #1053465
+Patch14: evolution-data-server-3.8.5-imapx-body-header.patch
+
+# RH bug #1034384
+Patch15: evolution-data-server-3.8.5-imapx-dont-timeout-on-reads.patch
+
+# RH bug #1054455
+Patch16: evolution-data-server-3.8.5-imapx-server-side-search.patch
+
+# RH bug #1055893
+Patch17: evolution-data-server-3.8.5-prefer-gpg2.patch
+
+# RH bug #1057107
+Patch18: evolution-data-server-3.8.5-vfolder-update.patch
+
+# RH bug #1057601
+Patch19: evolution-data-server-3.8.5-imapx-message-copy-unread.patch
+
+# RH bug #867383
+Patch20: evolution-data-server-3.8.5-imapx-message-flags.patch
+
+# RH bug #1060193
+Patch21: evolution-data-server-3.8.5-maildir-get-folder-use-after-free.patch
+
+# RH bug #1034384
+Patch22: evolution-data-server-3.8.5-imapx-disconnect-changes.patch
 
 ### Build Dependencies ###
 
@@ -101,10 +136,7 @@ BuildRequires: openldap-devel >= 2.0.11
 %endif
 
 %if %{krb5_support} 
-BuildRequires: krb5-devel 
-# tweak for krb5 1.2 vs 1.3
-%define krb5dir /usr/kerberos
-#define krb5dir `pwd`/krb5-fakeprefix
+BuildRequires: krb5-devel >= 1.11
 %endif
 
 %description
@@ -144,14 +176,22 @@ This package contains developer documentation for %{name}.
 %patch02 -p1 -b .cert-viewer-crash
 %patch03 -p1 -b .maildir-tmp-autocreate
 %patch04 -p1 -b .google-caldav-v2
-%patch05 -p1 -b .kill-imapx-conn-manager
 %patch06 -p1 -b .vcard-param-parsing-too-strict
 %patch08 -p1 -b .imapx-connect-store
 %patch09 -p1 -b .imapx-server-dispose-block
-
-mkdir -p krb5-fakeprefix/include
-mkdir -p krb5-fakeprefix/lib
-mkdir -p krb5-fakeprefix/%{_lib}
+%patch10 -p1 -b .detect-list-errors
+%patch11 -p1 -b .ldap-not-writeable
+%patch12 -p1 -b .translations
+%patch13 -p1 -b .caldav-initialize-backend-crash
+%patch14 -p1 -b .imapx-body-header
+%patch15 -p1 -b .imapx-dont-timeout-on-reads
+%patch16 -p1 -b .imapx-server-side-search
+%patch17 -p1 -b .prefer-gpg2
+%patch18 -p1 -b .vfolder-update
+%patch19 -p1 -b .imapx-message-copy-unread
+%patch20 -p1 -b .imapx-message-flags
+%patch21 -p1 -b .maildir-get-folder-use-after-free
+%patch22 -p1 -b .imapx-disconnect-changes
 
 %build
 %if %{ldap_support}
@@ -181,7 +221,7 @@ fi
 %endif
 
 %if %{krb5_support}
-%define krb5_flags --with-krb5=%{krb5dir}
+%define krb5_flags --with-krb5
 %else
 %define krb5_flags --without-krb5
 %endif
@@ -396,6 +436,54 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/gtk-doc/html/libedataserver
 
 %changelog
+* Mon Apr 07 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23
+- Add patch for RH bug #1034384 (IMAPx: Disconnect changes)
+
+* Tue Apr 01 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-22
+- Remove kill-imapx-conn-manager patch (see RH bug #1082649)
+
+* Mon Feb 03 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-21
+- Update patch for RH bug #1054455 (IMAPx: More server-side searching)
+
+* Mon Feb 03 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-20
+- Add patch for RH bug #1060193 (maildir: prevent get_folder_sync use-after-free)
+
+* Thu Jan 30 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-19
+- Add patch for RH bug #867383 (IMAPx: Message flag sync to server failed)
+
+* Mon Jan 27 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-18
+- Add patch for RH bug #1057601 (IMAPx: Read messages marked unread on copy/move)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.5-17
+- Mass rebuild 2014-01-24
+
+* Thu Jan 23 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-16
+- Add patch for RH bug #1055893 (Prefer gpg2 over gpg)
+- Add patch for RH bug #1057107 (vFolder does not always refresh automatically)
+
+* Mon Jan 20 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-15
+- Add patch for RH bug #1054455 (IMAPx: More server-side searching)
+
+* Thu Jan 16 2014 Matthew Barnes <mbarnes@redhat.com> - 3.8.5-14
+- Add patch for RH bug #1034384 (IMAPx: Don't timeout on reads)
+
+* Thu Jan 16 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-13
+- Fix unnecessary compiler warnings (RH bug #1052925)
+- Add patch for RH bug #1049960 (Crash in CalDAV's initialize_backend())
+- Add patch for RH bug #1053465 (IMAPx: Handle BODY[HEADER] in FETCH response)
+
+* Mon Jan 13 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-12
+- Add patch for RH bug #1030327 (Updated translations)
+
+* Mon Jan 13 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-11
+- Add patch for RH bug #1033005 (Cannot write to LDAP)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.5-10
+- Mass rebuild 2013-12-27
+
+* Thu Dec 19 2013 Matthew Barnes <mbarnes@redhat.com> - 3.8.5-9
+- Add patch for RH bug #1017164 (detect LIST errors).
+
 * Thu Nov 07 2013 Milan Crha <mcrha@redhat.com> - 3.8.5-8
 - Add patch for RH bug #1027219 (IMAPx blocks on server's dispose)
 

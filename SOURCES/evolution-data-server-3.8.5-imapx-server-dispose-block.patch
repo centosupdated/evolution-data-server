@@ -1,9 +1,9 @@
-diff -up evolution-data-server-3.8.5/camel/camel-imapx-server.c.eds evolution-data-server-3.8.5/camel/camel-imapx-server.c
---- evolution-data-server-3.8.5/camel/camel-imapx-server.c.eds	2013-11-07 09:46:45.524877569 +0100
-+++ evolution-data-server-3.8.5/camel/camel-imapx-server.c	2013-11-07 09:48:20.332871086 +0100
-@@ -6963,13 +6963,8 @@ imapx_parser_thread (gpointer d)
- 
- 	g_clear_error (&local_error);
+diff -up evolution-data-server-3.8.5/camel/camel-imapx-server.c.imapx-server-dispose-block evolution-data-server-3.8.5/camel/camel-imapx-server.c
+--- evolution-data-server-3.8.5/camel/camel-imapx-server.c.imapx-server-dispose-block	2013-07-23 13:57:58.000000000 +0200
++++ evolution-data-server-3.8.5/camel/camel-imapx-server.c	2014-02-28 15:52:35.061106174 +0100
+@@ -6978,13 +6978,8 @@ imapx_parser_thread (gpointer d)
+ 	is->parser_quit = FALSE;
+ 	g_signal_emit (is, signals[SHUTDOWN], 0);
  
 -	return NULL;
 -}
@@ -16,7 +16,7 @@ diff -up evolution-data-server-3.8.5/camel/camel-imapx-server.c.eds evolution-da
  	return NULL;
  }
  
-@@ -7041,14 +7036,8 @@ imapx_server_dispose (GObject *object)
+@@ -7056,14 +7051,8 @@ imapx_server_dispose (GObject *object)
  	}
  	QUEUE_UNLOCK (server);
  
@@ -33,7 +33,7 @@ diff -up evolution-data-server-3.8.5/camel/camel-imapx-server.c.eds evolution-da
  		server->parser_thread = NULL;
  	}
  
-@@ -7288,7 +7277,8 @@ camel_imapx_server_connect (CamelIMAPXSe
+@@ -7332,7 +7321,8 @@ camel_imapx_server_connect (CamelIMAPXSe
  	if (!imapx_reconnect (is, cancellable, error))
  		return FALSE;
  
