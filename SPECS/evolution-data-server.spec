@@ -28,7 +28,7 @@
 
 Name: evolution-data-server
 Version: 3.8.5
-Release: 23%{?dist}
+Release: 24%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -100,6 +100,21 @@ Patch21: evolution-data-server-3.8.5-maildir-get-folder-use-after-free.patch
 
 # RH bug #1034384
 Patch22: evolution-data-server-3.8.5-imapx-disconnect-changes.patch
+
+# RH bug #1097249, RH bug #1097250, RH bug #1097251
+Patch23: evolution-data-server-3.8.5-imapx-conn-manager-ext.patch
+
+# RH bug #1097252
+Patch24: evolution-data-server-3.8.5-imapx-check-cancelled-jobs.patch
+
+# RH bug #1097253
+Patch25: evolution-data-server-3.8.5-memory-leaks.patch
+
+# RH bug #1097250 - updated patch
+Patch26: evolution-data-server-3.8.5-imapx-error-cancelled-message-download.patch
+
+# RH bug #1100240
+Patch27: evolution-data-server-3.8.5-imapx-check-all-namespaces.patch
 
 ### Build Dependencies ###
 
@@ -192,6 +207,11 @@ This package contains developer documentation for %{name}.
 %patch20 -p1 -b .imapx-message-flags
 %patch21 -p1 -b .maildir-get-folder-use-after-free
 %patch22 -p1 -b .imapx-disconnect-changes
+%patch23 -p1 -b .imapx-conn-manager-ext
+%patch24 -p1 -b .imapx-check-cancelled-jobs
+%patch25 -p1 -b .memory-leaks
+%patch26 -p1 -b .imapx-error-cancelled-message-download
+%patch27 -p1 -b .imapx-check-all-namespaces
 
 %build
 %if %{ldap_support}
@@ -436,6 +456,22 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/gtk-doc/html/libedataserver
 
 %changelog
+* Wed May 28 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-24
+- Resolves: #1092926 (rebuild due incorrect dist)
+
+* Thu May 22 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23.3
+- Add patch for RH bug #1100240 (IMAPx: Check in all namespaces)
+
+* Fri May 16 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23.2
+- Update patch for RH bug #1097250 (IMAPx: Avoid 'Empty cache file' error)
+
+* Tue May 13 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23.1
+- Add patch for RH bug #1097249 (IMAPx: Improve responsiveness)
+- Add patch for RH bug #1097250 (IMAPx: Avoid 'Empty cache file' error)
+- Add patch for RH bug #1097251 (IMAPx: Avoid 'Source stream returned no data' error)
+- Add patch for RH bug #1097252 (IMAPx: Refetching summary information for all msgs)
+- Add patch for RH bug #1097253 (Fix various memory leaks)
+
 * Mon Apr 07 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23
 - Add patch for RH bug #1034384 (IMAPx: Disconnect changes)
 
