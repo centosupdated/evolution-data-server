@@ -4,6 +4,9 @@
 %define nntp_support 1
 %define largefile_support 1
 
+# Coverity scan can override this to 0, to skip checking in gtk-doc generated code
+%{!?with_docs: %define with_docs 1}
+
 %define glib2_version 2.34.0
 %define gtk3_version 3.2.0
 %define gcr_version 3.4
@@ -28,7 +31,7 @@
 
 Name: evolution-data-server
 Version: 3.8.5
-Release: 24%{?dist}
+Release: 34%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -101,20 +104,44 @@ Patch21: evolution-data-server-3.8.5-maildir-get-folder-use-after-free.patch
 # RH bug #1034384
 Patch22: evolution-data-server-3.8.5-imapx-disconnect-changes.patch
 
-# RH bug #1097249, RH bug #1097250, RH bug #1097251
+# RH bug #1083601, RH bug #1084088, RH bug #1084112
 Patch23: evolution-data-server-3.8.5-imapx-conn-manager-ext.patch
 
-# RH bug #1097252
+# RH bug #1084973
 Patch24: evolution-data-server-3.8.5-imapx-check-cancelled-jobs.patch
 
-# RH bug #1097253
+# RH bug #1090816
 Patch25: evolution-data-server-3.8.5-memory-leaks.patch
 
-# RH bug #1097250 - updated patch
+# RH bug #1084088 - updated patch
 Patch26: evolution-data-server-3.8.5-imapx-error-cancelled-message-download.patch
 
-# RH bug #1100240
+# RH bug #1098036
 Patch27: evolution-data-server-3.8.5-imapx-check-all-namespaces.patch
+
+# RH bug #1141691
+Patch28: evolution-data-server-3.8.5-google-caldav-login.patch
+
+# RH bug #1131927
+Patch29: evolution-data-server-3.8.5-ldap-view-stop-crash.patch
+
+# RH bug #1150382
+Patch30: evolution-data-server-3.8.5-imapx-covscan-warning.patch
+
+# RH bug #1122644
+Patch31: evolution-data-server-3.8.5-weather-calendar.patch
+
+# RH bug #1079923
+Patch32: evolution-data-server-3.8.5-claim-missing-username.patch
+
+# RH bug #1153723
+Patch33: evolution-data-server-3.8.5-poodle-enable-tls-for-ssl.patch
+
+# RH bug #1170552
+Patch34: evolution-data-server-3.8.5-cameldb-track-pending-syncs.patch
+
+# RH bug #1180174
+Patch35: evolution-data-server-3.8.5-migrate-xdg-gconf.patch
 
 ### Build Dependencies ###
 
@@ -176,6 +203,8 @@ Requires: sqlite-devel
 %description devel
 Development files needed for building things which link against %{name}.
 
+%if %{with_docs}
+
 %package doc
 Summary: Documentation files for %{name}
 Group: Development/Libraries
@@ -183,6 +212,9 @@ BuildArch: noarch
 
 %description doc
 This package contains developer documentation for %{name}.
+
+# %{with_docs}
+%endif
 
 %prep
 %setup -q
@@ -212,6 +244,14 @@ This package contains developer documentation for %{name}.
 %patch25 -p1 -b .memory-leaks
 %patch26 -p1 -b .imapx-error-cancelled-message-download
 %patch27 -p1 -b .imapx-check-all-namespaces
+%patch28 -p1 -b .google-caldav-login
+%patch29 -p1 -b .ldap-view-stop-crash
+%patch30 -p1 -b .imapx-covscan-warning
+%patch31 -p1 -b .weather-calendar
+%patch32 -p1 -b .claim-missing-username
+%patch33 -p1 -b .poodle-enable-tls-for-ssl
+%patch34 -p1 -b .cameldb-track-pending-syncs
+%patch35 -p1 -b .migrate-xdg-gconf
 
 %build
 %if %{ldap_support}
@@ -260,6 +300,12 @@ fi
 
 %define ssl_flags --enable-smime=yes
 
+%if %{with_docs}
+%define gtkdoc_flags --enable-gtk-doc
+%else
+%define gtkdoc_flags --disable-gtk-doc
+%endif
+
 if ! pkg-config --exists nss; then 
   echo "Unable to find suitable version of nss to use!"
   exit 1
@@ -285,19 +331,13 @@ autoconf
 	--with-libdb=/usr \
 	--enable-file-locking=fcntl \
 	--enable-dot-locking=no \
-	--enable-gtk-doc \
 	--enable-introspection=yes \
 	--enable-vala-bindings \
 	%ldap_flags %krb5_flags %nntp_flags %ssl_flags \
-	%largefile_flags
+	%largefile_flags %gtkdoc_flags
 export tagname=CC
 
-# Do not build in parallel. The libedata-book and libedata-cal directories
-# each produce a shared library and an executable binary that links to the
-# shared library. If the executable binary finishes first the build fails.
-# There may be other similar cases in the source tree.
-#make %{?_smp_mflags} LIBTOOL=/usr/bin/libtool
-make LIBTOOL=/usr/bin/libtool
+make %{?_smp_mflags} LIBTOOL=/usr/bin/libtool
 
 %install
 rm -rf $RPM_BUILD_ROOT
@@ -351,6 +391,7 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_libexecdir}/camel-lock-helper-1.2
 %{_libexecdir}/evolution-addressbook-factory
 %{_libexecdir}/evolution-calendar-factory
+%{_libexecdir}/evolution-scan-gconf-tree-xml
 %{_libexecdir}/evolution-source-registry
 %{_libexecdir}/evolution-user-prompter
 
@@ -444,6 +485,8 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/vala/vapi/libedataserver-1.2.deps
 %{_datadir}/vala/vapi/libedataserver-1.2.vapi
 
+%if %{with_docs}
+
 %files doc
 %defattr(-,root,root,-)
 %{_datadir}/gtk-doc/html/camel
@@ -455,22 +498,49 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/gtk-doc/html/libedata-cal
 %{_datadir}/gtk-doc/html/libedataserver
 
+# %{with_docs}
+%endif
+
 %changelog
-* Wed May 28 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-24
-- Resolves: #1092926 (rebuild due incorrect dist)
+* Thu Jan 08 2015 Milan Crha <mcrha@redhat.com> - 3.8.5-34
+- Add patch for RH bug #1180174 (Check GConf XDG folder for migration too)
 
-* Thu May 22 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23.3
-- Add patch for RH bug #1100240 (IMAPx: Check in all namespaces)
+* Mon Dec 08 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-33
+- Add patch for RH bug #1170552 ([CamelDB] Use-after-free on DB close with pending sync request)
 
-* Fri May 16 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23.2
-- Update patch for RH bug #1097250 (IMAPx: Avoid 'Empty cache file' error)
+* Wed Nov 12 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-32
+- Update patch for RH bug #1153723 ([Camel] Enable TLS algorithms for SSL connections)
 
-* Tue May 13 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23.1
-- Add patch for RH bug #1097249 (IMAPx: Improve responsiveness)
-- Add patch for RH bug #1097250 (IMAPx: Avoid 'Empty cache file' error)
-- Add patch for RH bug #1097251 (IMAPx: Avoid 'Source stream returned no data' error)
-- Add patch for RH bug #1097252 (IMAPx: Refetching summary information for all msgs)
-- Add patch for RH bug #1097253 (Fix various memory leaks)
+* Wed Oct 22 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-31
+- Re-enable parallel build
+- Build devel documentation conditionally
+
+* Tue Oct 21 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-30
+- Add patch for RH bug #1153723 ([Camel] Enable TLS algorithms for SSL connections)
+
+* Wed Oct 08 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-29
+- Add patch for RH bug #1079923 (Claim missing user name when authenticating)
+
+* Wed Oct 08 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-28
+- Add patch for RH bug #1131927 (Crash in LDAP's stop_view function)
+- Add patch for RH bug #1150382 (Coverity scan warning in IMAPx)
+- Add patch for RH bug #1122644 (Weather calendar doesn't work)
+
+* Tue Oct 07 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-27
+- Add patch for RH bug #1141691 (Adapt to new Google HTTP restriction)
+
+* Thu May 22 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-26
+- Add patch for RH bug #1098036 (IMAPx: Check in all namespaces)
+
+* Fri May 16 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-25
+- Update patch for RH bug #1084088 (IMAPx: Avoid 'Empty cache file' error)
+
+* Tue May 13 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-24
+- Add patch for RH bug #1083601 (IMAPx: Improve responsiveness)
+- Add patch for RH bug #1084088 (IMAPx: Avoid 'Empty cache file' error)
+- Add patch for RH bug #1084112 (IMAPx: Avoid 'Source stream returned no data' error)
+- Add patch for RH bug #1084973 (IMAPx: Refetching summary information for all msgs)
+- Add patch for RH bug #1090816 (Fix various memory leaks)
 
 * Mon Apr 07 2014 Milan Crha <mcrha@redhat.com> - 3.8.5-23
 - Add patch for RH bug #1034384 (IMAPx: Disconnect changes)
