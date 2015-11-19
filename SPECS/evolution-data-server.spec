@@ -7,20 +7,21 @@
 # Coverity scan can override this to 0, to skip checking in gtk-doc generated code
 %{!?with_docs: %define with_docs 1}
 
-%define glib2_version 2.34.0
-%define gtk3_version 3.2.0
+%define glib2_version 2.36.0
+%define gtk3_version 3.4.0
 %define gcr_version 3.4
 %define gtk_doc_version 1.9
+%define goa_version 3.8
 %define intltool_version 0.35.5
 %define libsecret_version 0.5
-%define libgdata_version 0.10.0
+%define libgdata_version 0.16.0
 %define libgweather_version 3.5.0
-%define libical_version 0.46
+%define libical_version 1.0
 %define libsoup_version 2.40.3
 %define sqlite_version 3.5
 %define nss_version 3.14
 
-%define eds_base_version 3.8
+%define eds_base_version 3.12
 
 %define camel_provider_dir %{_libdir}/evolution-data-server/camel-providers
 %define ebook_backends_dir %{_libdir}/evolution-data-server/addressbook-backends
@@ -30,14 +31,14 @@
 ### Abstract ###
 
 Name: evolution-data-server
-Version: 3.8.5
-Release: 34%{?dist}
+Version: 3.12.11
+Release: 24%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
-URL: http://projects.gnome.org/evolution/
+URL: https://wiki.gnome.org/Apps/Evolution
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
-Source: http://download.gnome.org/sources/%{name}/3.8/%{name}-%{version}.tar.xz
+Source: http://download.gnome.org/sources/%{name}/3.12/%{name}-%{version}.tar.xz
 
 Provides: evolution-webcal = %{version}
 Obsoletes: evolution-webcal < 2.24.0
@@ -47,131 +48,106 @@ Obsoletes: evolution-webcal < 2.24.0
 # RH bug #243296
 Patch01: evolution-data-server-1.11.5-fix-64bit-acinclude.patch
 
-# RH bug #995516
-Patch02: evolution-data-server-3.8.5-cert-viewer-crash.patch
+# RH bug #1202372
+Patch02: evolution-data-server-3.12.11-google-calendar-discover.patch
 
-# RH bug #995702
-Patch03: evolution-data-server-3.8.5-maildir-tmp-autocreate.patch
+# RH bug #1211355
+Patch03: evolution-data-server-3.12.11-implement-webdav-refresh.patch
 
-# RH bug #997407
-Patch04: evolution-data-server-3.8.5-google-caldav-v2.patch
+# RH bug #1211542
+Patch04: evolution-data-server-3.12.11-foreign-key-constraint-failed.patch
 
-# RH bug #1014683
-Patch06: evolution-data-server-3.8.5-vcard-param-parsing-too-strict.patch
+# related to RH bug #1202372
+Patch05: evolution-data-server-3.12.11-goa-sources-auth-method.patch
 
-# RH bug #1016436
-Patch08: evolution-data-server-3.8.5-imapx-connect-store.patch
+# RH bug #1223479
+Patch06: evolution-data-server-3.12.11-imapx-expunge-processing.patch
 
-# RH bug #1027219
-Patch09: evolution-data-server-3.8.5-imapx-server-dispose-block.patch
+# RH bug #1170647
+Patch07: evolution-data-server-3.12.11-weather-calendar-merge-day-forecasts.patch
 
-# RH bug #1017164
-Patch10: evolution-data-server-3.8.5-detect-list-errors.patch
+# Coverity Scan issues
+Patch08: evolution-data-server-3.12.11-coverity-scan.patch
 
-# RH bug #1033005
-Patch11: evolution-data-server-3.8.5-ldap-not-writeable.patch
+# RH bug #1224901
+Patch09: evolution-data-server-3.12.11-smtp-timeout-change.patch
 
-# RH bug #1030327
-Patch12: evolution-data-server-3.8.5-translations.patch
+# RH bug #1224736
+Patch10: evolution-data-server-3.12.11-camel-tohtml-extra-cr.patch
 
-# RH bug #1049960
-Patch13: evolution-data-server-3.8.5-caldav-initialize-backend-crash.patch
+# RH bug #1101476
+Patch11: evolution-data-server-3.12.11-imapx-empty-cache-file-temp-workaround.patch
 
-# RH bug #1053465
-Patch14: evolution-data-server-3.8.5-imapx-body-header.patch
+# RH bug #1111600
+Patch12: evolution-data-server-3.12.11-imapx-msg-download-indefinite-wait.patch
 
-# RH bug #1034384
-Patch15: evolution-data-server-3.8.5-imapx-dont-timeout-on-reads.patch
+# RH bug #1225981
+Patch13: evolution-data-server-3.12.11-truly-disable-gtk-doc.patch
 
-# RH bug #1054455
-Patch16: evolution-data-server-3.8.5-imapx-server-side-search.patch
+# RH bug #1226318
+Patch14: evolution-data-server-3.12.11-camel-maildir-migration.patch
 
-# RH bug #1055893
-Patch17: evolution-data-server-3.8.5-prefer-gpg2.patch
+# RH bug #1226924
+Patch15: evolution-data-server-3.12.11-async-closures-thread-safety.patch
 
-# RH bug #1057107
-Patch18: evolution-data-server-3.8.5-vfolder-update.patch
+# RH bug #1229812
+Patch16: evolution-data-server-3.12.11-goa-preserve-ews-host.patch
 
-# RH bug #1057601
-Patch19: evolution-data-server-3.8.5-imapx-message-copy-unread.patch
+# RH bug #1232767
+Patch17: evolution-data-server-3.12.11-book-sqlite-left-outer-join.patch
 
-# RH bug #867383
-Patch20: evolution-data-server-3.8.5-imapx-message-flags.patch
+# RH bug #1091353
+Patch18: evolution-data-server-3.12.11-time-parse-am-pm.patch
 
-# RH bug #1060193
-Patch21: evolution-data-server-3.8.5-maildir-get-folder-use-after-free.patch
+# RH bug #1174414
+Patch19: evolution-data-server-3.12.11-camel-imapx-folder-removed-on-refresh.patch
 
-# RH bug #1034384
-Patch22: evolution-data-server-3.8.5-imapx-disconnect-changes.patch
+# RH bug #1254199
+Patch20: evolution-data-server-3.12.11-goa-source-change-removed.patch
 
-# RH bug #1083601, RH bug #1084088, RH bug #1084112
-Patch23: evolution-data-server-3.8.5-imapx-conn-manager-ext.patch
+# RH bug #1229377
+Patch21: evolution-data-server-3.12.11-caldav-password-ask-for-oauth.patch
 
-# RH bug #1084973
-Patch24: evolution-data-server-3.8.5-imapx-check-cancelled-jobs.patch
+# RH bug #1260501
+Patch22: evolution-data-server-3.12.11-camel-vfoler-message-delete-freeze.patch
 
-# RH bug #1090816
-Patch25: evolution-data-server-3.8.5-memory-leaks.patch
-
-# RH bug #1084088 - updated patch
-Patch26: evolution-data-server-3.8.5-imapx-error-cancelled-message-download.patch
-
-# RH bug #1098036
-Patch27: evolution-data-server-3.8.5-imapx-check-all-namespaces.patch
-
-# RH bug #1141691
-Patch28: evolution-data-server-3.8.5-google-caldav-login.patch
-
-# RH bug #1131927
-Patch29: evolution-data-server-3.8.5-ldap-view-stop-crash.patch
-
-# RH bug #1150382
-Patch30: evolution-data-server-3.8.5-imapx-covscan-warning.patch
-
-# RH bug #1122644
-Patch31: evolution-data-server-3.8.5-weather-calendar.patch
-
-# RH bug #1079923
-Patch32: evolution-data-server-3.8.5-claim-missing-username.patch
-
-# RH bug #1153723
-Patch33: evolution-data-server-3.8.5-poodle-enable-tls-for-ssl.patch
-
-# RH bug #1170552
-Patch34: evolution-data-server-3.8.5-cameldb-track-pending-syncs.patch
-
-# RH bug #1180174
-Patch35: evolution-data-server-3.8.5-migrate-xdg-gconf.patch
+### Dependencies ###
+Requires: dconf
 
 ### Build Dependencies ###
 
-BuildRequires: libdb-devel
-BuildRequires: gcr-devel >= %{gcr_version}
 BuildRequires: gettext
-BuildRequires: glib2-devel >= %{glib2_version}
 BuildRequires: gnome-common
-BuildRequires: gnome-online-accounts-devel
-BuildRequires: gnutls-devel
 BuildRequires: gperf
 BuildRequires: gtk-doc >= %{gtk_doc_version}
-BuildRequires: gtk3-devel >= %{gtk3_version}
 BuildRequires: intltool >= %{intltool_version}
-BuildRequires: libgdata-devel >= %{libgdata_version}
-BuildRequires: libgweather-devel >= %{libgweather_version}
-BuildRequires: libical-devel >= %{libical_version}
-BuildRequires: libsecret-devel >= %{libsecret_version}
-BuildRequires: libsoup-devel >= %{libsoup_version}
+BuildRequires: libdb-devel
 BuildRequires: libtool
-BuildRequires: nspr-devel
-BuildRequires: nss-devel >= %{nss_version}
-BuildRequires: sqlite-devel >= %{sqlite_version}
 BuildRequires: vala
 BuildRequires: vala-tools
+
+BuildRequires: pkgconfig(gcr-3)  >= %{gcr_version}
+BuildRequires: pkgconfig(gcr-base-3)  >= %{gcr_version}
+BuildRequires: pkgconfig(gio-2.0) >= %{glib2_version}
+BuildRequires: pkgconfig(gio-unix-2.0) >= %{glib2_version}
+BuildRequires: pkgconfig(gmodule-2.0) >= %{glib2_version}
+BuildRequires: pkgconfig(icu-i18n)
+BuildRequires: pkgconfig(gtk+-3.0) >= %{gtk3_version}
+BuildRequires: pkgconfig(goa-1.0) >= %{goa_version}
+BuildRequires: pkgconfig(libgdata) >= %{libgdata_version}
+BuildRequires: pkgconfig(gweather-3.0) >= %{libgweather_version}
+BuildRequires: pkgconfig(libical) >= %{libical_version}
+BuildRequires: pkgconfig(libsecret-unstable) >= %{libsecret_version}
+BuildRequires: pkgconfig(libsoup-2.4) >= %{libsoup_version}
+BuildRequires: pkgconfig(libxml-2.0)
+BuildRequires: pkgconfig(nspr)
+BuildRequires: pkgconfig(nss) >= %{nss_version}
+BuildRequires: pkgconfig(sqlite3) >= %{sqlite_version}
 
 %if %{ldap_support}
 %if %{static_ldap}
 BuildRequires: openldap-devel%{?_isa}
-BuildRequires: openssl-devel
+BuildRequires: pkgconfig(openssl)
 %else
 BuildRequires: openldap-devel >= 2.0.11 
 %endif
@@ -192,13 +168,14 @@ by other packages.
 Summary: Development files for building against %{name}
 Group: Development/Libraries
 Requires: %{name} = %{version}-%{release}
-Requires: gnome-online-accounts-devel
-Requires: libgdata-devel
-Requires: libgweather-devel
-Requires: libical-devel
-Requires: libsecret-devel
-Requires: libsoup-devel
-Requires: sqlite-devel
+
+Requires: pkgconfig(goa-1.0) >= %{goa_version}
+Requires: pkgconfig(libgdata) >= %{libgdata_version}
+Requires: pkgconfig(gweather-3.0) >= %{libgweather_version}
+Requires: pkgconfig(libical) >= %{libical_version}
+Requires: pkgconfig(libsecret-unstable) >= %{libsecret_version}
+Requires: pkgconfig(libsoup-2.4) >= %{libsoup_version}
+Requires: pkgconfig(sqlite3) >= %{sqlite_version}
 
 %description devel
 Development files needed for building things which link against %{name}.
@@ -220,38 +197,27 @@ This package contains developer documentation for %{name}.
 %setup -q
 
 %patch01 -p1 -b .fix-64bit-acinclude
-%patch02 -p1 -b .cert-viewer-crash
-%patch03 -p1 -b .maildir-tmp-autocreate
-%patch04 -p1 -b .google-caldav-v2
-%patch06 -p1 -b .vcard-param-parsing-too-strict
-%patch08 -p1 -b .imapx-connect-store
-%patch09 -p1 -b .imapx-server-dispose-block
-%patch10 -p1 -b .detect-list-errors
-%patch11 -p1 -b .ldap-not-writeable
-%patch12 -p1 -b .translations
-%patch13 -p1 -b .caldav-initialize-backend-crash
-%patch14 -p1 -b .imapx-body-header
-%patch15 -p1 -b .imapx-dont-timeout-on-reads
-%patch16 -p1 -b .imapx-server-side-search
-%patch17 -p1 -b .prefer-gpg2
-%patch18 -p1 -b .vfolder-update
-%patch19 -p1 -b .imapx-message-copy-unread
-%patch20 -p1 -b .imapx-message-flags
-%patch21 -p1 -b .maildir-get-folder-use-after-free
-%patch22 -p1 -b .imapx-disconnect-changes
-%patch23 -p1 -b .imapx-conn-manager-ext
-%patch24 -p1 -b .imapx-check-cancelled-jobs
-%patch25 -p1 -b .memory-leaks
-%patch26 -p1 -b .imapx-error-cancelled-message-download
-%patch27 -p1 -b .imapx-check-all-namespaces
-%patch28 -p1 -b .google-caldav-login
-%patch29 -p1 -b .ldap-view-stop-crash
-%patch30 -p1 -b .imapx-covscan-warning
-%patch31 -p1 -b .weather-calendar
-%patch32 -p1 -b .claim-missing-username
-%patch33 -p1 -b .poodle-enable-tls-for-ssl
-%patch34 -p1 -b .cameldb-track-pending-syncs
-%patch35 -p1 -b .migrate-xdg-gconf
+%patch02 -p1 -b .google-calendar-discover
+%patch03 -p1 -b .implement-webdav-refresh
+%patch04 -p1 -b .foreign-key-constraint-failed
+%patch05 -p1 -b .goa-sources-auth-method
+%patch06 -p1 -b .imapx-expunge-processing
+%patch07 -p1 -b .weather-calendar-merge-day-forecasts
+%patch08 -p1 -b .coverity-scan
+%patch09 -p1 -b .smtp-timeout-change
+%patch10 -p1 -b .camel-tohtml-extra-cr
+%patch11 -p1 -b .imapx-empty-cache-file-temp-workaround
+%patch12 -p1 -b .imapx-msg-download-indefinite-wait
+%patch13 -p1 -b .truly-disable-gtk-doc
+%patch14 -p1 -b .camel-maildir-migration
+%patch15 -p1 -b .async-closures-thread-safety
+%patch16 -p1 -b .goa-preserve-ews-host
+%patch17 -p1 -b .book-sqlite-left-outer-join
+%patch18 -p1 -b .time-parse-am-pm
+%patch19 -p1 -b .camel-imapx-folder-removed-on-refresh
+%patch20 -p1 -b .goa-source-change-removed
+%patch21 -p1 -b .caldav-password-ask-for-oauth
+%patch22 -p1 -b .camel-vfoler-message-delete-freeze
 
 %build
 %if %{ldap_support}
@@ -312,7 +278,7 @@ if ! pkg-config --exists nss; then
 fi
 
 export CPPFLAGS="-I%{_includedir}/et"
-export CFLAGS="$RPM_OPT_FLAGS -DLDAP_DEPRECATED -fPIC -I%{_includedir}/et"
+export CFLAGS="$RPM_OPT_FLAGS -DLDAP_DEPRECATED -fPIC -I%{_includedir}/et -Wno-deprecated-declarations"
 
 # Regenerate configure to pick up configure.in and acinclude.m4 changes..
 aclocal -I m4
@@ -328,6 +294,7 @@ autoconf
 %configure \
 	--disable-maintainer-mode \
 	--disable-uoa \
+	--disable-examples \
 	--with-libdb=/usr \
 	--enable-file-locking=fcntl \
 	--enable-dot-locking=no \
@@ -373,7 +340,7 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %files -f %{name}-%{eds_base_version}.lang
 %defattr(-,root,root,-)
-%doc README COPYING ChangeLog NEWS AUTHORS
+%doc README COPYING ChangeLog NEWS
 %{_libdir}/libcamel-1.2.so.*
 %{_libdir}/libebackend-1.2.so.*
 %{_libdir}/libebook-1.2.so.*
@@ -396,7 +363,6 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_libexecdir}/evolution-user-prompter
 
 # GSettings schemas:
-%{_datadir}/GConf/gsettings/libedataserver.convert
 %{_datadir}/GConf/gsettings/evolution-data-server.convert
 %{_datadir}/glib-2.0/schemas/org.gnome.Evolution.DefaultSources.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.evolution-data-server.addressbook.gschema.xml
@@ -441,17 +407,18 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{ebook_backends_dir}/libebookbackendgoogle.so
 %{ebook_backends_dir}/libebookbackendldap.so
 %{ebook_backends_dir}/libebookbackendwebdav.so
-%{ebook_backends_dir}/module-data-book-factory-goa.so
 %{ecal_backends_dir}/libecalbackendcaldav.so
 %{ecal_backends_dir}/libecalbackendcontacts.so
 %{ecal_backends_dir}/libecalbackendfile.so
+%{ecal_backends_dir}/libecalbackendgtasks.so
 %{ecal_backends_dir}/libecalbackendhttp.so
 %{ecal_backends_dir}/libecalbackendweather.so
-%{ecal_backends_dir}/module-data-cal-factory-goa.so
 %{modules_dir}/module-cache-reaper.so
 %{modules_dir}/module-google-backend.so
 %{modules_dir}/module-gnome-online-accounts.so
+%{modules_dir}/module-outlook-backend.so
 %{modules_dir}/module-owncloud-backend.so
+%{modules_dir}/module-secret-monitor.so
 %{modules_dir}/module-trust-prompt.so
 %{modules_dir}/module-yahoo-backend.so
 
@@ -489,19 +456,95 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %files doc
 %defattr(-,root,root,-)
-%{_datadir}/gtk-doc/html/camel
-%{_datadir}/gtk-doc/html/libebackend
-%{_datadir}/gtk-doc/html/libebook
-%{_datadir}/gtk-doc/html/libebook-contacts
-%{_datadir}/gtk-doc/html/libecal
-%{_datadir}/gtk-doc/html/libedata-book
-%{_datadir}/gtk-doc/html/libedata-cal
-%{_datadir}/gtk-doc/html/libedataserver
+%{_datadir}/gtk-doc/html/*
 
 # %{with_docs}
 %endif
 
 %changelog
+* Mon Sep 07 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-24
+- Add patch for RH bug #1260501 (Message delete in a search folder freezes UI)
+
+* Fri Aug 21 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-23
+- Add patch for RH bug #1229377 (Asks for password for GOA Calendar with OAuth2)
+
+* Mon Aug 17 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-22
+- Add patch for RH bug #1254199 (GOA account Mail part lost on its disable/enable)
+
+* Fri Jul 24 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-21
+- Add patch to not remove IMAPx folders on folder list refresh
+
+* Fri Jul 10 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-20
+- Add patch for RH bug #1091353 (Not able to select time in appointment/meeting for some locales)
+
+* Wed Jul 08 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-19
+- Rebuild against updated libical
+
+* Tue Jul 07 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-18
+- Update patch for RH bug #1202372 (Discover and display all calendar shares associated with GOA Google account)
+
+* Fri Jun 19 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-17
+- Add patch for RH bug #1232767 (Address book fails to find multiple contacts)
+
+* Fri Jun 12 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-16
+- Update patch for RH bug #1202372 (Discover and display all calendar shares associated with GOA Google account)
+
+* Thu Jun 11 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-15
+- Add patch for RH bug #1229812 (Preserve EWS autodiscovered hosts in GOA accounts)
+- Update patch for RH bug #1202372 (Discover and display all calendar shares associated with GOA Google account)
+
+* Mon Jun 01 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-14
+- Update patch for RH bug #1111600 ([IMAPx] Indefinite waiting for message download)
+- Add patch for RH bug #1226318 (Local Drafts folder is displayed twice after the first run)
+- Add patch for RH bug #1226924 (Add thread-safety into EAsyncClosure and CamelAsyncClosure)
+
+* Fri May 29 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-13
+- Update patch to address some of the Coverity Scan issues
+- Add patch for RH bug #1225981 (Truly disable gtk-doc build when asked to)
+
+* Thu May 28 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-12
+- Update patch for RH bug #1224901 (SMTP connection lost while reading message data)
+
+* Wed May 27 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-11
+- Add patch for RH bug #1111600 ([IMAPx] Indefinite waiting for message download)
+
+* Tue May 26 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-10
+- Update patch for RH bug #1202372 (Do not overwrite calendar colors for Google and ownCloud)
+- Add patch for RH bug #1224901 (SMTP connection lost while reading message data)
+- Add patch for RH bug #1224736 (Extra 000D letters at the end of lines)
+- Add patch for RH bug #1101476 ([IMAPx] Temporarily workaround 'Empty cache file' error)
+
+* Fri May 22 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-9
+- Update patch to address some of the Coverity Scan issues
+
+* Thu May 21 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-8
+- Add patch to address some of the Coverity Scan issues
+
+* Thu May 21 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-7
+- Update patch for RH bug #1202372 (Do not overwrite calendar colors for Google and ownCloud)
+
+* Thu May 21 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-6
+- Update patch for RH bug #1202372 (Discover and display all calendar shares associated with GOA Google account)
+- Add patch for RH bug #1223479 ([IMAPx] Process untagged EXPUNGE response only once)
+- Add patch for RH bug #1170647 ([Weather calendar] Merge day forecasts)
+
+* Thu May 14 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-5
+- Add patch to not mangle GOA sources authentication method
+
+* Mon May 11 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-4
+- Update patch for RH bug #1202372 (Discover and display all calendar shares associated with GOA Google account)
+
+* Thu May 07 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-3
+- Rebuild for new libgweather
+
+* Mon May 04 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-2
+- Add patch for RH bug #1202372 (Discover and display all calendar shares associated with GOA Google account)
+- Add patch for RH bug #1211355 (Implement Refresh for WebDAV books and re-check availability during it too)
+- Add patch for RH bug #1211542 ("FOREIGN KEY constraint failed" trying to delete contact)
+
+* Mon May 04 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-1
+- Update to 3.12.11
+
 * Thu Jan 08 2015 Milan Crha <mcrha@redhat.com> - 3.8.5-34
 - Add patch for RH bug #1180174 (Check GConf XDG folder for migration too)
 
