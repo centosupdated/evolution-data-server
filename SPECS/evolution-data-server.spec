@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.12.11
-Release: 24%{?dist}
+Release: 37%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -110,6 +110,33 @@ Patch21: evolution-data-server-3.12.11-caldav-password-ask-for-oauth.patch
 
 # RH bug #1260501
 Patch22: evolution-data-server-3.12.11-camel-vfoler-message-delete-freeze.patch
+
+# RH bug #1264957
+Patch23: evolution-data-server-3.12.11-weather-update-units.patch
+
+# RH bug #1204373
+Patch24: evolution-data-server-3.12.11-camel-session-no-gtask.patch
+
+# RH bug #1265684 (3.21.90/commit 8d07e3f)
+Patch25: evolution-data-server-3.12.11-imapx-update-to-upstream.patch
+
+# RH bug #1304309
+Patch26: evolution-data-server-3.12.11-translations.patch
+
+# RH bug #1305515 glib2 rebase
+Patch27: evolution-data-server-3.12.11-glib2-rebase-fix.patch
+
+# RH bug #1326634
+Patch28: evolution-data-server-3.12.11-goa-google-calendar-auth-method.patch
+
+# RH bug #1337259
+Patch29: evolution-data-server-3.12.11-imapx-disable-and-hide-qresync.patch
+
+# RH bug #1346179
+Patch30: evolution-data-server-3.12.11-camel-connect-timeout.patch
+
+# RH bug #1362674
+Patch31: evolution-data-server-3.12.11-caldav-daily-limit-exceeded.patch
 
 ### Dependencies ###
 Requires: dconf
@@ -218,6 +245,15 @@ This package contains developer documentation for %{name}.
 %patch20 -p1 -b .goa-source-change-removed
 %patch21 -p1 -b .caldav-password-ask-for-oauth
 %patch22 -p1 -b .camel-vfoler-message-delete-freeze
+%patch23 -p1 -b .weather-update-units
+%patch24 -p1 -b .camel-session-no-gtask
+%patch25 -p1 -b .imapx-update-to-upstream
+%patch26 -p1 -b .translations
+%patch27 -p1 -b .glib2-rebase-fix
+%patch28 -p1 -b .goa-google-calendar-auth-method
+%patch29 -p1 -b .imapx-disable-and-hide-qresync
+%patch30 -p1 -b .camel-connect-timeout
+%patch31 -p1 -b .caldav-daily-limit-exceeded
 
 %build
 %if %{ldap_support}
@@ -462,6 +498,48 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %endif
 
 %changelog
+* Tue Sep 06 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-37
+- Update patch for RH bug #1362674 (CalDAV fails to recognize "Daily Limit Exceeded" error from Google/GOA)
+
+* Wed Aug 24 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-36
+- Update patch for RH bug #1362674 (CalDAV fails to recognize "Daily Limit Exceeded" error from Google/GOA)
+
+* Mon Aug 15 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-35
+- Update patch for RH bug #1265684 ([IMAPx] Update to the recent upstream version)
+
+* Thu Jun 23 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-34
+- Updated patch for RH bug #1304309 (Update translations)
+
+* Fri Jun 17 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-33
+- Add patch for RH bug #1346179 ([Camel] Set default connection timeout to 90 seconds)
+
+* Wed May 18 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-32
+- Add patch for RH bug #1337259 ([IMAPx] Disable and hide "Use Quick Resync if the server supports it")
+
+* Wed May 11 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-31
+- Update patch for RH bug #1265684 ([IMAPx] Update to the recent upstream version)
+
+* Wed Apr 13 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-30
+- Add patch for RH bug #1326634 (GOA configured Google calendar not using OAuth2)
+
+* Thu Apr 07 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-29
+- Update patch for RH bug #1305515 (Avoid use of uninitialized variable in the patch)
+
+* Thu Apr 07 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-28
+- Add patch for RH bug #1305515 (glib2 rebase breaks mail account settings reading)
+
+* Tue Mar 15 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-27
+- Add patch for RH bug #1304309 (Update translations)
+
+* Wed Mar 09 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-26
+- [IMAPx] Disable message multi-fetch by default
+
+* Mon Mar 07 2016 Milan Crha <mcrha@redhat.com> - 3.12.11-25
+- Correct patch for RH bug #1278701 (Missing chunk for initialization of the hash table and a mutex)
+- Add patch for RH bug #1264957 (Changing weather calendar Units won't take effect until restart)
+- Add patch for RH bug #1204373 (Do not use GTask for CamelSession thread jobs)
+- Add patch for RH bug #1265684 ([IMAPx] Update to the recent upstream version)
+
 * Mon Sep 07 2015 Milan Crha <mcrha@redhat.com> - 3.12.11-24
 - Add patch for RH bug #1260501 (Message delete in a search folder freezes UI)
 

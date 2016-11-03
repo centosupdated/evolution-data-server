@@ -279,6 +279,17 @@ diff -up evolution-data-server-3.12.11/libebackend/e-source-registry-server.c.go
  
  	g_mutex_clear (&priv->auth_lock);
  	g_hash_table_destroy (priv->running_auths);
+@@ -1444,8 +1444,10 @@ e_source_registry_server_init (ESourceRegistryServ
+ 	g_mutex_init (&server->priv->sources_lock);
+ 	g_mutex_init (&server->priv->orphans_lock);
+ 	g_mutex_init (&server->priv->auth_lock);
++	g_mutex_init (&server->priv->file_monitor_lock);
+ 	server->priv->waiting_auths = waiting_auths;
+ 	server->priv->running_auths = running_auths;
++	server->priv->file_monitor_events = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, file_event_data_free);
+ 
+ 	g_signal_connect (
+ 		source_manager, "handle-allow-auth-prompt-all",
 diff -up evolution-data-server-3.12.11/libedataserver/e-source.c.goa-source-change-removed evolution-data-server-3.12.11/libedataserver/e-source.c
 --- evolution-data-server-3.12.11/libedataserver/e-source.c.goa-source-change-removed	2015-08-17 16:55:07.344936312 +0200
 +++ evolution-data-server-3.12.11/libedataserver/e-source.c	2015-08-17 16:55:07.402935838 +0200
