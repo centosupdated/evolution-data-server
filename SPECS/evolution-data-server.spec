@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 9%{?dist}
+Release: 11%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -72,6 +72,9 @@ Patch06: evolution-data-server-3.28.5-tests-cal-client-get-revision.patch
 
 # RH bug #1655030
 Patch07: evolution-data-server-3.28.5-vcard-attr-param-struct-reff.patch
+
+# RH bug #1696763
+Patch08: evolution-data-server-3.28.5-cve-2019-3890.patch
 
 ### Dependencies ###
 
@@ -199,6 +202,7 @@ the functionality of the installed %{name} package.
 %patch05 -p1 -b .vcard-remove-param-value
 %patch06 -p1 -b .tests-cal-client-get-revision
 %patch07 -p1 -b .vcard-attr-param-struct-reff
+%patch08 -p1 -b .cve-2019-3890
 
 %build
 
@@ -460,6 +464,12 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Mon May 27 2019 Milan Crha <mcrha@redhat.com> - 3.28.5-11
+- Update patch for RH bug #1713619 (test-cal-client-get-revision could fail due to delayed D-Bus property change notification)
+
+* Mon Apr 15 2019 Milan Crha <mcrha@redhat.com> - 3.28.5-10
+- Add patch related to evolution-ews' CVE-2019-3890 (RH bug #1696763)
+
 * Tue Dec 04 2018 Milan Crha <mcrha@redhat.com> - 3.28.5-9
 - Update patch for RH bug #1654203 (Make tests retry when factory doesn't know about added ESource yet)
 
