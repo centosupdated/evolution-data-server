@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 3%{?dist}
+Release: 4%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -57,6 +57,9 @@ Patch03: evolution-data-server-3.28.2-sqlite-deterministic.patch
 
 # RH bug #1610744
 Patch04: evolution-data-server-3.28.5-test-cal-client-get-revision.patch
+
+# RH bug #1696762
+Patch05: evolution-data-server-3.28.5-cve-2019-3890.patch
 
 ### Dependencies ###
 
@@ -180,6 +183,7 @@ the functionality of the installed %{name} package.
 %patch02 -p1 -b .cmake-version
 %patch03 -p1 -b .sqlite-deterministic
 %patch04 -p1 -b .test-cal-client-get-revision
+%patch05 -p1 -b .cve-2019-3890
 
 %build
 
@@ -441,6 +445,9 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Aug 14 2019 Milan Crha <mcrha@redhat.com> - 3.28.5-4
+- Add patch related to evolution-ews' CVE-2019-3890 (RH bug #1696762)
+
 * Thu May 23 2019 Milan Crha <mcrha@redhat.com> - 3.28.5-3
 - Update patch for RH bug #1610744 (test-cal-client-get-revision could fail)
 
