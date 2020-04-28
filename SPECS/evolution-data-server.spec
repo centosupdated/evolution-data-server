@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 11%{?dist}
+Release: 13%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -75,6 +75,12 @@ Patch07: evolution-data-server-3.28.5-vcard-attr-param-struct-reff.patch
 
 # RH bug #1696763
 Patch08: evolution-data-server-3.28.5-cve-2019-3890.patch
+
+# RH bug #1788478
+Patch09: evolution-data-server-3.28.5-delay-new-module-load.patch
+
+# RH bug #1791547
+Patch10: evolution-data-server-3.28.5-test-cal-meta-backend-without-evolution.patch
 
 ### Dependencies ###
 
@@ -203,6 +209,8 @@ the functionality of the installed %{name} package.
 %patch06 -p1 -b .tests-cal-client-get-revision
 %patch07 -p1 -b .vcard-attr-param-struct-reff
 %patch08 -p1 -b .cve-2019-3890
+%patch09 -p1 -b .delay-new-module-load
+%patch10 -p1 -b .test-cal-meta-backend-without-evolution
 
 %build
 
@@ -464,6 +472,12 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Thu Jan 16 2020 Milan Crha <mcrha@redhat.com> - 3.28.5-13
+- Resolves: #1791547 (test-cal-meta-backend cannot run without installed Evolution)
+
+* Wed Jan 15 2020 Milan Crha <mcrha@redhat.com> - 3.28.5-12
+- Add patch for RH bug #1788478 (EDBusServer: Delay new module load)
+
 * Mon May 27 2019 Milan Crha <mcrha@redhat.com> - 3.28.5-11
 - Update patch for RH bug #1713619 (test-cal-client-get-revision could fail due to delayed D-Bus property change notification)
 
