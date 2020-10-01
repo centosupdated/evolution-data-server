@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 14%{?dist}
+Release: 15%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -84,6 +84,9 @@ Patch10: evolution-data-server-3.28.5-test-cal-meta-backend-without-evolution.pa
 
 # RH bug #1859141
 Patch11: evolution-data-server-3.28.5-CVE-2020-14928.patch
+
+# RH bug #1862403
+Patch12: evolution-data-server-3.28.5-CVE-2020-16117.patch
 
 ### Dependencies ###
 
@@ -215,6 +218,7 @@ the functionality of the installed %{name} package.
 %patch09 -p1 -b .delay-new-module-load
 %patch10 -p1 -b .test-cal-meta-backend-without-evolution
 %patch11 -p1 -b .CVE-2020-14928
+%patch12 -p1 -b .CVE-2020-16117
 
 %build
 
@@ -476,6 +480,9 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Sep 30 2020 Milan Crha <mcrha@redhat.com> - 3.28.5-15
+- Resolves: #1862403 (CVE-2020-16117: Crash on malformed server response with minimal capabilities)
+
 * Thu Jul 23 2020 Milan Crha <mcrha@redhat.com> - 3.28.5-14
 - Resolves: #1859141 (CVE-2020-14928: Response Injection via STARTTLS in SMTP and POP3)
 
