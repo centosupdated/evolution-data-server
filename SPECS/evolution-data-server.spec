@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 15%{?dist}
+Release: 17%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -87,6 +87,15 @@ Patch11: evolution-data-server-3.28.5-CVE-2020-14928.patch
 
 # RH bug #1862403
 Patch12: evolution-data-server-3.28.5-CVE-2020-16117.patch
+
+# RH bug #1952792
+Patch13: evolution-data-server-3.28.5-imapx-icloud-mail.patch
+
+# RH bug #1972749
+Patch14: evolution-data-server-3.28.5-cmake-variable-name-comparison.patch
+
+# RH bug #1971676
+Patch15: evolution-data-server-3.28.5-calbackendfile-interval-tree-destroy.patch
 
 ### Dependencies ###
 
@@ -219,6 +228,9 @@ the functionality of the installed %{name} package.
 %patch10 -p1 -b .test-cal-meta-backend-without-evolution
 %patch11 -p1 -b .CVE-2020-14928
 %patch12 -p1 -b .CVE-2020-16117
+%patch13 -p1 -b .imapx-icloud-mail
+%patch14 -p1 -b .cmake-variable-name-comparison
+%patch15 -p1 -b .calbackendfile-interval-tree-destroy
 
 %build
 
@@ -480,6 +492,13 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Jun 16 2021 Milan Crha <mcrha@redhat.com> - 3.28.5-17
+- Resolves: #1972749 (PrintableOptions.cmake: Correct variable name comparison)
+- Resolves: #1971676 (ECalBackendFile: Free interval tree only when being allocated)
+
+* Fri Apr 23 2021 Milan Crha <mcrha@redhat.com> - 3.28.5-16
+- Resolves: #1952792 (IMAPx: Fix connect to iCloud mail server)
+
 * Wed Sep 30 2020 Milan Crha <mcrha@redhat.com> - 3.28.5-15
 - Resolves: #1862403 (CVE-2020-16117: Crash on malformed server response with minimal capabilities)
 
