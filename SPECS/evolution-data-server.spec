@@ -54,11 +54,14 @@
 
 Name: evolution-data-server
 Version: 3.40.4
-Release: 1%{?dist}
+Release: 3%{?dist}
 Summary: Backend data server for Evolution
 License: LGPLv2+
 URL: https://wiki.gnome.org/Apps/Evolution
 Source: http://download.gnome.org/sources/%{name}/3.40/%{name}-%{version}.tar.xz
+
+Patch01: evolution-data-server-3.40.4-icalcompiter.patch
+Patch02: evolution-data-server-3.40.4-secret-monitor-warnings.patch
 
 Provides: evolution-webcal = %{version}
 Obsoletes: evolution-webcal < 2.24.0
@@ -475,6 +478,12 @@ find $RPM_BUILD_ROOT -name '*.so.*' -exec chmod +x {} \;
 %{_datadir}/installed-tests
 
 %changelog
+* Mon Nov 22 2021 Milan Crha <mcrha@redhat.com> - 3.40.4-3
+- Resolves: #2025480 (secret-monitor: Turn runtime warnings into debug prints)
+
+* Mon Nov 08 2021 Milan Crha <mcrha@redhat.com> - 3.40.4-2
+- Resolves: #2021055 (Add patch to correct ICalCompIter component's usage)
+
 * Fri Aug 13 2021 Milan Crha <mcrha@redhat.com> - 3.40.4-1
 - Related: #1992450 (Update to 3.40.4)
 
