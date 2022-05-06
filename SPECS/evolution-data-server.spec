@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 19%{?dist}
+Release: 20%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -102,6 +102,9 @@ Patch16: evolution-data-server-3.28.5-nonstandard-uuencode-encoding.patch
 
 # RH bug #1938533
 Patch17: evolution-data-server-3.28.5-secret-monitor-warnings.patch
+
+# RH bug #2081746
+Patch18: evolution-data-server-3.28.5-google-oauth2.patch
 
 ### Dependencies ###
 
@@ -239,6 +242,7 @@ the functionality of the installed %{name} package.
 %patch15 -p1 -b .calbackendfile-interval-tree-destroy
 %patch16 -p1 -b .nonstandard-uuencode-encoding
 %patch17 -p1 -b .secret-monitor-warnings
+%patch18 -p1 -b .google-oauth2
 
 %build
 
@@ -500,6 +504,9 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed May 04 2022 Milan Crha <mcrha@redhat.com> - 3.28.5-20
+- Resolves: #2081746 (Backport patch for Google OAuth2 change)
+
 * Mon Nov 22 2021 Milan Crha <mcrha@redhat.com> - 3.28.5-19
 - Resolves: #1938533 (secret-monitor: Turn runtime warnings into debug prints)
 
