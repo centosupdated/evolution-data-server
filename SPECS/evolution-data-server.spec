@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 17%{?dist}
+Release: 19%{?dist}
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -96,6 +96,12 @@ Patch14: evolution-data-server-3.28.5-cmake-variable-name-comparison.patch
 
 # RH bug #1971676
 Patch15: evolution-data-server-3.28.5-calbackendfile-interval-tree-destroy.patch
+
+# RH bug #2008217
+Patch16: evolution-data-server-3.28.5-nonstandard-uuencode-encoding.patch
+
+# RH bug #1938533
+Patch17: evolution-data-server-3.28.5-secret-monitor-warnings.patch
 
 ### Dependencies ###
 
@@ -231,6 +237,8 @@ the functionality of the installed %{name} package.
 %patch13 -p1 -b .imapx-icloud-mail
 %patch14 -p1 -b .cmake-variable-name-comparison
 %patch15 -p1 -b .calbackendfile-interval-tree-destroy
+%patch16 -p1 -b .nonstandard-uuencode-encoding
+%patch17 -p1 -b .secret-monitor-warnings
 
 %build
 
@@ -492,6 +500,12 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Mon Nov 22 2021 Milan Crha <mcrha@redhat.com> - 3.28.5-19
+- Resolves: #1938533 (secret-monitor: Turn runtime warnings into debug prints)
+
+* Thu Sep 30 2021 Milan Crha <mcrha@redhat.com> - 3.28.5-18
+- Resolves: #2008217 (Camel: Understand non-standard "Content-Transfer-Encoding: uuencode")
+
 * Wed Jun 16 2021 Milan Crha <mcrha@redhat.com> - 3.28.5-17
 - Resolves: #1972749 (PrintableOptions.cmake: Correct variable name comparison)
 - Resolves: #1971676 (ECalBackendFile: Free interval tree only when being allocated)
