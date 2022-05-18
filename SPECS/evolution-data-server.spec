@@ -32,7 +32,7 @@
 
 Name: evolution-data-server
 Version: 3.28.5
-Release: 5%{?dist}
+Release: 5%{?dist}.1
 Group: System Environment/Libraries
 Summary: Backend data server for Evolution
 License: LGPLv2+
@@ -63,6 +63,9 @@ Patch05: evolution-data-server-3.28.5-cve-2019-3890.patch
 
 # RH bug #1772103
 Patch06: evolution-data-server-3.28.5-delay-new-module-load.patch
+
+# RH bug #2081786
+Patch07: evolution-data-server-3.28.5-google-oauth2.patch
 
 ### Dependencies ###
 
@@ -188,6 +191,7 @@ the functionality of the installed %{name} package.
 %patch04 -p1 -b .test-cal-client-get-revision
 %patch05 -p1 -b .cve-2019-3890
 %patch06 -p1 -b .delay-new-module-load
+%patch07 -p1 -b .google-oauth2
 
 %build
 
@@ -449,6 +453,9 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Thu May 05 2022 Milan Crha <mcrha@redhat.com> - 3.28.5-5.1
+- Resolves: #2081786 (Backport patch for Google OAuth2 change)
+
 * Tue Apr 21 2020 Milan Crha <mcrha@redhat.com> - 3.28.5-5
 - Resolves: #1772103 (EDBusServer: Delay new module load)
 
