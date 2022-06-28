@@ -54,7 +54,7 @@
 
 Name: evolution-data-server
 Version: 3.40.4
-Release: 3%{?dist}
+Release: 3%{?dist}.1
 Summary: Backend data server for Evolution
 License: LGPLv2+
 URL: https://wiki.gnome.org/Apps/Evolution
@@ -62,6 +62,7 @@ Source: http://download.gnome.org/sources/%{name}/3.40/%{name}-%{version}.tar.xz
 
 Patch01: evolution-data-server-3.40.4-icalcompiter.patch
 Patch02: evolution-data-server-3.40.4-secret-monitor-warnings.patch
+Patch03: evolution-data-server-3.40.4-google-oauth2.patch
 
 Provides: evolution-webcal = %{version}
 Obsoletes: evolution-webcal < 2.24.0
@@ -478,6 +479,9 @@ find $RPM_BUILD_ROOT -name '*.so.*' -exec chmod +x {} \;
 %{_datadir}/installed-tests
 
 %changelog
+* Thu May 05 2022 Milan Crha <mcrha@redhat.com> - 3.40.4-3.1
+- Resolves: #2081793 (Backport patch for Google OAuth2 change)
+
 * Mon Nov 22 2021 Milan Crha <mcrha@redhat.com> - 3.40.4-3
 - Resolves: #2025480 (secret-monitor: Turn runtime warnings into debug prints)
 
