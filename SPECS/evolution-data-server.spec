@@ -54,7 +54,7 @@
 
 Name: evolution-data-server
 Version: 3.40.4
-Release: 3%{?dist}
+Release: 6%{?dist}
 Summary: Backend data server for Evolution
 License: LGPLv2+
 URL: https://wiki.gnome.org/Apps/Evolution
@@ -62,6 +62,9 @@ Source: http://download.gnome.org/sources/%{name}/3.40/%{name}-%{version}.tar.xz
 
 Patch01: evolution-data-server-3.40.4-icalcompiter.patch
 Patch02: evolution-data-server-3.40.4-secret-monitor-warnings.patch
+Patch03: evolution-data-server-3.40.4-google-contacts-to-carddav.patch
+Patch04: evolution-data-server-3.40.4-google-oauth2.patch
+Patch05: evolution-data-server-3.40.4-caldav-crash.patch
 
 Provides: evolution-webcal = %{version}
 Obsoletes: evolution-webcal < 2.24.0
@@ -390,7 +393,6 @@ find $RPM_BUILD_ROOT -name '*.so.*' -exec chmod +x {} \;
 %{credential_modules_dir}/module-credentials-goa.so
 %{ebook_backends_dir}/libebookbackendcarddav.so
 %{ebook_backends_dir}/libebookbackendfile.so
-%{ebook_backends_dir}/libebookbackendgoogle.so
 %{ebook_backends_dir}/libebookbackendldap.so
 %{ecal_backends_dir}/libecalbackendcaldav.so
 %{ecal_backends_dir}/libecalbackendcontacts.so
@@ -478,6 +480,15 @@ find $RPM_BUILD_ROOT -name '*.so.*' -exec chmod +x {} \;
 %{_datadir}/installed-tests
 
 %changelog
+* Tue May 24 2022 Milan Crha <mcrha@redhat.com> - 3.40.4-6
+- Resolves: #2089902 (CalDAV: Crash on calendar update)
+
+* Wed May 04 2022 Milan Crha <mcrha@redhat.com> - 3.40.4-5
+- Resolves: #2081747 (Backport patch for Google OAuth2 change)
+
+* Tue Apr 05 2022 Milan Crha <mcrha@redhat.com> - 3.40.4-4
+- Resolves: #2071893 (Addressbook: Switch from GData Contacts API to CardDAV API for Google books)
+
 * Mon Nov 22 2021 Milan Crha <mcrha@redhat.com> - 3.40.4-3
 - Resolves: #2025480 (secret-monitor: Turn runtime warnings into debug prints)
 
